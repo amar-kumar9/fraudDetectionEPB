@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>AI_Fraud_Risk_Score__c</fullName>
+    <description>Represents an AI-generated fraud risk score from 0 (lowest) to 100 (highest).</description>
+    <externalId>false</externalId>
+    <inlineHelpText>AI-generated fraud risk score. Integer between 0 and 100.</inlineHelpText>
+    <label>AI Fraud Risk Score</label>
+    <precision>3</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

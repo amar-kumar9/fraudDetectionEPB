@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>Point_Transfer_Request__c.Prediction_Score__c</members>
+        <members>Point_Transfer_Request__c.Top_Predictors__c</members>
+        <members>Point_Transfer_Request__c.Recommendations__c</members>
+        <name>CustomField</name>
+    </types>
+    <version>66.0</version>
+</Package>

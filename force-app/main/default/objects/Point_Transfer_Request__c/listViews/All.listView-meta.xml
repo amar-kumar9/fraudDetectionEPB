@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All</fullName>
+    <columns>NAME</columns>
+    <columns>Transfer_Status__c</columns>
+    <columns>Transfer_Amount__c</columns>
+    <columns>Transfers_In_Last_24_Hours__c</columns>
+    <columns>Loyalty_Member__c</columns>
+    <columns>Days_Since_Password_Change__c</columns>
+    <columns>AI_Investigation_Summary__c</columns>
+    <columns>AI_Top_Predictors__c</columns>
+    <columns>AI_Risk_Category__c</columns>
+    <columns>AI_Fraud_Risk_Score__c</columns>
+    <columns>Transfer_Channel__c</columns>
+    <filterScope>Everything</filterScope>
+    <label>All</label>
+</ListView>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiPromptTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <activeVersionIdentifier>3l6EbpaSUdB9n/NcreNcDmsO43aGm0JnTZwofuQZpGM=_1</activeVersionIdentifier>
+    <developerName>Fraud_Reasoning_Generator</developerName>
+    <masterLabel>Fraud Reasoning Generator</masterLabel>
+    <overridable>false</overridable>
+    <templateVersions>
+        <content>&quot;You are an expert fraud analyst. An AI predictive model just flagged a point transfer transaction with a risk score of  {!$Input:Risk_Score} . The system identified the following raw data fields as the top reasons for the flag: {!$Input:Top_Predictors}.
+Write a brief, 2-sentence professional summary for a human agent explaining why this transaction was flagged. Do not use underscores or API names; translate them into plain English (e.g., &apos;Is_VPN_Proxy&apos; means the user is on a VPN).&quot;
+</content>
+        <inputs>
+            <apiName>Risk_Score</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>Risk_Score</masterLabel>
+            <referenceName>Input:Risk_Score</referenceName>
+            <required>true</required>
+        </inputs>
+        <inputs>
+            <apiName>Top_Predictors</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>Top_Predictors</masterLabel>
+            <referenceName>Input:Top_Predictors</referenceName>
+            <required>true</required>
+        </inputs>
+        <primaryModel>sfdc_ai__DefaultBedrockAnthropicClaude46Sonnet</primaryModel>
+        <status>Published</status>
+        <versionIdentifier>3l6EbpaSUdB9n/NcreNcDmsO43aGm0JnTZwofuQZpGM=_1</versionIdentifier>
+    </templateVersions>
+    <type>einstein_gpt__flex</type>
+    <visibility>Global</visibility>
+</GenAiPromptTemplate>

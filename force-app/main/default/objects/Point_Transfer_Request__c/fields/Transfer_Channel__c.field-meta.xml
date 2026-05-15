@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Transfer_Channel__c</fullName>
+    <label>Transfer Channel</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>iOS App</fullName>
+                <default>false</default>
+                <label>iOS App</label>
+            </value>
+            <value>
+                <fullName>Android App</fullName>
+                <default>false</default>
+                <label>Android App</label>
+            </value>
+            <value>
+                <fullName>Web Browser</fullName>
+                <default>false</default>
+                <label>Web Browser</label>
+            </value>
+            <value>
+                <fullName>Call Center</fullName>
+                <default>false</default>
+                <label>Call Center</label>
+            </value>
+            <value>
+                <fullName>API</fullName>
+                <default>false</default>
+                <label>API</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
