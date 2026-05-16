@@ -1,6 +1,6 @@
 # Point Transfer Fraud Detection on Salesforce
 
-An AI-powered fraud detection reference solution for **loyalty point transfers**, built on Salesforce Loyalty Management, Data Cloud, Einstein Discovery (CDP ML), and Einstein Generative AI (Prompt Builder + Claude).
+An AI-powered fraud detection reference solution for **loyalty point transfers**, built on Salesforce Loyalty Management, Data Cloud, Einstein Discovery (CDP ML), and Einstein Generative AI (Prompt Builder). The prompt template is bound to an LLM at deploy time via the Einstein Trust Layer — swap the model without touching code.
 
 When a member submits a request to transfer loyalty points, the pipeline decides — automatically and within seconds — whether the request is **safe to approve**, **needs human review**, or is **likely fraud**, and writes back a plain-English investigation summary for reviewers.
 
@@ -31,7 +31,7 @@ flowchart LR
     B --> C[Apex Trigger +<br/>Queueable]
     C --> D[Data Cloud<br/>MApp_Data__dlm]
     C --> E[Einstein CDP ML<br/>Predicted_Transfer_Status]
-    E --> F[Einstein Prompt Template<br/>Fraud_Reasoning_Generator<br/>Claude]
+    E --> F[Einstein Prompt Template<br/>Fraud_Reasoning_Generator<br/>LLM via Trust Layer]
     F --> G[Update record:<br/>AI score, category,<br/>predictors, summary]
     G --> H{Risk Category}
     H -->|Low| I1[Auto-approve]
@@ -46,7 +46,7 @@ The pipeline is **fully asynchronous** — the user's save returns immediately a
 1. A `Point_Transfer_Request__c` is inserted (web or mobile channel).
 2. An after-insert trigger enqueues `FraudDetectionQueueable` (with a recursion guard so the AI write-back doesn't re-fire the pipeline).
 3. `FraudDetectionService` pulls contextual signals from Data Cloud (`MApp_Data__dlm`) — geo, app/OS, VPN, known-device — and POSTs a single batched payload to the CDP ML model.
-4. For each prediction the service calls the `Fraud_Reasoning_Generator` prompt template, which returns a 2-sentence Claude-generated investigation summary. A deterministic fallback string is used if the prompt call fails, so the record is never left blank.
+4. For each prediction the service calls the `Fraud_Reasoning_Generator` prompt template, which returns a 2-sentence investigation summary from the LLM bound to the template (configured via Einstein Trust Layer — Anthropic, OpenAI, Gemini, etc. are all swappable). A deterministic fallback string is used if the prompt call fails, so the record is never left blank.
 5. Five AI fields are written back in one bulk DML, and `AI_Risk_Category__c` (Low / Medium / High) drives the downstream routing decision.
 
 A more detailed walkthrough — including the Mermaid sequence diagram — lives in [`BUSINESS_PROCESS_FLOW.md`](./BUSINESS_PROCESS_FLOW.md).
@@ -99,6 +99,13 @@ Custom object: **`Point_Transfer_Request__c`**
 
 Data Cloud DLM consumed at runtime: `MApp_Data__dlm` (mobile-app behaviour — geo, app version, VPN flag, known-device flag), joined to the request by `Membership_Number__c`.
 
+> **On the mobile-app signal source:** mobile-app behaviour is the **recommended** input because device, geo, and VPN signals are highly predictive of point-transfer fraud — but it is **not strictly required**. If you don't ingest mobile-app logs, you can retarget this pipeline to any other Data Cloud DLM (web-session telemetry, IVR/call-centre logs, payment-fraud feed, etc.) or to PTR transactional fields alone. Doing so requires two changes outside the Apex layer:
+>
+> 1. **Retrain the Einstein Predictive model** (Einstein Studio / Einstein Discovery) on the alternative feature set so it exposes the new `param_…` inputs.
+> 2. **Update the Batch Data Transform (BDT)** in Data Cloud that feeds the model so the new features are joined and materialised.
+>
+> The Apex layer (`FraudDetectionService.getBatchPredictions`) only needs its `param_…` map updated to match the retrained model's input schema. Everything else — the trigger, queueable, prompt template, and write-back — stays unchanged.
+
 ## Risk scoring
 
 The CDP ML model returns a 0–100 fraud likelihood. The service maps it to a category:
@@ -117,7 +124,7 @@ The four signals the live model actually consumes today are `Geo_City_Country__c
 - Node.js 18+ and npm
 - A Salesforce org with **Loyalty Management**, **Data Cloud**, **Einstein Discovery / CDP ML**, and **Einstein Prompt Builder** enabled
 - A trained CDP ML model exposing a `Predicted_Transfer_Status_CM_…` action
-- A `MApp_Data__dlm` Data Lake Object populated with mobile-app events keyed by `Membership_Number__c`
+- **Recommended:** a `MApp_Data__dlm` Data Lake Object populated with mobile-app events keyed by `Membership_Number__c`. Optional if you retrain the model and update the BDT to use a different signal source — see the note in the Data Model section above.
 
 ## Setup
 

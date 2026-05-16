@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DataStreamDefinition xmlns="http://soap.sforce.com/2006/04/metadata">
+    <areHeadersIncludedInFile>false</areHeadersIncludedInFile>
+    <bulkIngest>false</bulkIngest>
+    <creationType>Custom</creationType>
+    <dataConnector>UploadedFiles</dataConnector>
+    <dataConnectorType>UploadedFiles</dataConnectorType>
+    <dataPlatformDataSetItemName>CONNECTORSFRAMEWORK</dataPlatformDataSetItemName>
+    <dataSource>UploadedFiles</dataSource>
+    <isLimitedToNewFiles>false</isLimitedToNewFiles>
+    <isMissingFileFailure>false</isMissingFileFailure>
+    <masterLabel>MApp Data</masterLabel>
+    <mktDataLakeObject>MApp_Data__dll</mktDataLakeObject>
+    <mktDataTranObject>MApp_Data</mktDataTranObject>
+    <parameters>
+        <fullName>MApp_Data_delimiter</fullName>
+        <paramName>delimiter</paramName>
+        <value>,</value>
+    </parameters>
+    <parameters>
+        <fullName>MApp_Data_fileName</fullName>
+        <paramName>fileName</paramName>
+        <value>App_Logs_1000_FINAL.csv</value>
+    </parameters>
+    <parameters>
+        <fullName>MApp_Data_fileType</fullName>
+        <paramName>fileType</paramName>
+        <value>CSV</value>
+    </parameters>
+    <parameters>
+        <fullName>MApp_Data_importDirectory</fullName>
+        <paramName>importDirectory</paramName>
+        <value>005If000000tcCgIAI/2026-04-07T08:32:06:407Z</value>
+    </parameters>
+    <parameters>
+        <fullName>MApp_Data_isDataStreamConfigValid</fullName>
+        <paramName>isDataStreamConfigValid</paramName>
+        <value>true</value>
+    </parameters>
+    <parameters>
+        <fullName>MApp_Data_parentDirectory</fullName>
+        <paramName>parentDirectory</paramName>
+        <value>s3://aws-prod9-apnortheast1-cdp2-lakehouse-2/sfdrive/a360-prod9-8149f9a7852e46eca973bad568f8054c/a1fdaf74-17b1-4c64-8123-0a628cbfa5d0__uuid/flup-fileUploads/dc_file_upload</value>
+    </parameters>
+</DataStreamDefinition>

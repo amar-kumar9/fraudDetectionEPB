@@ -14,8 +14,11 @@ This solution combines:
   behaviour for each member (location, device, VPN usage, channel, etc.).
 - **Einstein Discovery / CDP ML** — a trained classification model that scores
   each transfer's fraud likelihood (0–100).
-- **Einstein Generative AI (Prompt Builder + Claude)** — generates a plain-English
-  explanation of *why* the score was given, ready for an investigation agent to read.
+- **Einstein Generative AI (Prompt Builder)** — generates a plain-English
+  explanation of *why* the score was given, ready for an investigation agent
+  to read. The prompt template is bound to an LLM through the Einstein Trust
+  Layer; the choice of model (Anthropic, OpenAI, Gemini, etc.) is a config
+  setting on the template, not a code dependency.
 
 The output of the process is a fully classified `Point_Transfer_Request__c`
 record with a risk score, risk category, top contributing factors, and a written
@@ -29,7 +32,7 @@ investigation summary.
 |---|---|
 | **Loyalty Member** | Initiates the point transfer in the mobile app or web portal. |
 | **Mobile App / Web** | Captures the transactional details and the contextual signals (geo, device, channel, VPN status). |
-| **Data Cloud** (`MApp_Data__dlm`) | Historical mobile-app event store — provides the contextual signals to the ML model. |
+| **Data Cloud** (`MApp_Data__dlm`) | *Recommended* historical signal source — mobile-app event store providing the contextual features to the ML model. Swappable for any other DLM (or even removed entirely) by retraining the model and updating the Data Cloud Batch Data Transform; see Step 4 below. |
 | **Salesforce CRM** (`Point_Transfer_Request__c`) | System of record for the request itself. |
 | **Apex pipeline** (`PointTransferRequestTriggerHandler` → `FraudDetectionQueueable` → `FraudDetectionService`) | Orchestrates the AI workflow asynchronously, off the user's save thread. |
 | **CDP ML model** (`Predicted_Transfer_Status_CM_…`) | Returns the fraud probability score (0–100) and the top contributing predictors. |
@@ -60,7 +63,7 @@ flowchart TD
     N --> O[Receive prediction 0–100<br/>+ top contributing factors]
     O --> P[POST to Einstein Prompt Template<br/>Fraud_Reasoning_Generator]
     P --> Q{Prompt call succeeded?}
-    Q -->|yes| R[Use Claude-generated summary]
+    Q -->|yes| R[Use LLM-generated summary]
     Q -->|no| R2[Fallback summary:<br/>'Risk score: X. Top predictors: …']
     R --> S[Update record:<br/>AI_Fraud_Risk_Score, AI_Top_Predictors,<br/>AI_Reasoning, AI_Investigation_Summary, AI_Risk_Category]
     R2 --> S
@@ -111,6 +114,26 @@ following four signals that the model actually consumes:
 If no mobile data exists for a member, the request is skipped (the model has
 nothing to score against).
 
+> **Mobile-app data is recommended, not mandatory.** Device/geo/VPN signals
+> are the strongest predictors we've found for this use case, so ingesting
+> mobile-app logs into Data Cloud is the **preferred path**. However, the
+> architecture does not depend on it. If you don't have mobile-app telemetry,
+> you can retarget the pipeline to any other Data Cloud DLM (web-session
+> telemetry, IVR/call-centre logs, payment fraud feed, third-party device
+> intelligence) or to PTR transactional fields alone, by:
+>
+> 1. **Retraining the Einstein Predictive model** (Einstein Studio /
+>    Einstein Discovery) on the alternative feature set so it exposes a new
+>    set of `param_…` inputs.
+> 2. **Updating the Batch Data Transform (BDT)** in Data Cloud that feeds the
+>    model, so the new features are joined and materialised on the same key
+>    (`Membership_Number__c` or whichever join key the new model expects).
+>
+> The Apex layer is intentionally thin around the model contract — only the
+> `param_…` map in `FraudDetectionService.getBatchPredictions` and the SOQL
+> in `getBulkMobileAppData` need to change. The trigger, queueable, prompt
+> template, fallback summary, and write-back logic stay unchanged.
+
 ### Step 5 — ML scoring
 The service POSTs **one batched callout** containing all members' signals to
 the CDP ML model. The model returns, per record:
@@ -121,9 +144,10 @@ the CDP ML model. The model returns, per record:
 
 ### Step 6 — Generative-AI explanation
 For each prediction the service POSTs the score and the top predictors to the
-`Fraud_Reasoning_Generator` prompt template. Claude (via the Einstein
-prompt-templates REST endpoint) returns a 2-sentence investigation summary
-written for a human reviewer.
+`Fraud_Reasoning_Generator` prompt template. The Einstein prompt-templates
+REST endpoint routes the request to whichever foundation model the template
+is bound to and returns a 2-sentence investigation summary written for a
+human reviewer.
 
 If the prompt call fails for any reason (entitlement, transient error,
 timeout), the service falls back to a deterministic
@@ -136,7 +160,7 @@ Five fields are written back in a single bulk DML:
 |---|---|
 | `AI_Fraud_Risk_Score__c` | 0–100 numeric score |
 | `AI_Top_Predictors__c` | Comma-separated list of top contributing features |
-| `AI_Reasoning__c` | Same Claude text as Investigation Summary, kept for audit |
+| `AI_Reasoning__c` | Same LLM text as Investigation Summary, kept for audit |
 | `AI_Investigation_Summary__c` | Human-readable summary shown to reviewers |
 | `AI_Risk_Category__c` | **Low**, **Medium**, or **High** picklist |
 
@@ -196,7 +220,7 @@ sequenceDiagram
     participant Q as Queueable
     participant DC as Data Cloud (MApp_Data__dlm)
     participant ML as Einstein ML Model
-    participant GPT as Einstein Prompt (Claude)
+    participant GPT as Einstein Prompt (LLM)
 
     M->>App: Submit point transfer
     App->>SF: Create Point_Transfer_Request__c
